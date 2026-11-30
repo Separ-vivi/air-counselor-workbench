@@ -47,6 +47,15 @@ class StudentCreate(BaseModel):
     dorm_room: str = ''
     is_off_campus: bool = False
     off_campus_address: str = ''
+    ethnic: str = ''
+    is_minority: bool = False
+    student_type: str = ''
+    training_mode: str = ''
+    study_years: str = ''
+    household_place: str = ''
+    bed_no: str = ''
+    off_campus_type: str = ''
+    off_campus_reason: str = ''
     notes: str = ''
     tag_ids: List[int] = []
 
@@ -70,6 +79,15 @@ class StudentUpdate(BaseModel):
     dorm_room: Optional[str] = None
     is_off_campus: Optional[bool] = None
     off_campus_address: Optional[str] = None
+    ethnic: Optional[str] = None
+    is_minority: Optional[bool] = None
+    student_type: Optional[str] = None
+    training_mode: Optional[str] = None
+    study_years: Optional[str] = None
+    household_place: Optional[str] = None
+    bed_no: Optional[str] = None
+    off_campus_type: Optional[str] = None
+    off_campus_reason: Optional[str] = None
     notes: Optional[str] = None
     tag_ids: Optional[List[int]] = None
 

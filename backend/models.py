@@ -81,12 +81,23 @@ class Student(Base):
     parent_phone = Column(String(50), default='')
     birth_source = Column(String(150), default='')  # 生源地：省·市·县
     id_card = Column(String(30), default='', index=True)  # 身份证号
+    # 民族 / 少数民族标记
+    ethnic = Column(String(50), default='')  # 民族
+    is_minority = Column(Boolean, default=False)  # 是否少数民族
+    # 学籍信息
+    student_type = Column(String(50), default='')  # 学生类型（学术型硕士/专业型硕士/博士等）
+    training_mode = Column(String(50), default='')  # 培养方式（非定向/定向等）
+    study_years = Column(String(20), default='')  # 学制（如 3年/4年）
+    household_place = Column(String(150), default='')  # 户籍所在地
     # 宿舍信息
     campus = Column(String(50), default='')  # 校区（铜盘/旗山/其他）
     dorm_building = Column(String(50), default='')  # 宿舍楼
     dorm_room = Column(String(50), default='')  # 房间号
+    bed_no = Column(String(20), default='')  # 床位号
     is_off_campus = Column(Boolean, default=False)  # 是否外宿
     off_campus_address = Column(String(200), default='')  # 外宿地址（选填）
+    off_campus_type = Column(String(50), default='')  # 外宿类型
+    off_campus_reason = Column(String(200), default='')  # 外宿原因
     notes = Column(Text, default='')
     created_at = Column(DateTime, default=datetime.now)
     updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)

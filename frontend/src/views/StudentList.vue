@@ -49,6 +49,12 @@
         <el-form-item label="生源地">
           <el-input v-model="filters.birth_source" placeholder="省份/城市" clearable style="width: 140px" @keyup.enter="reload" @clear="reload" />
         </el-form-item>
+        <el-form-item label="少数民族">
+          <el-select v-model="filters.is_minority" placeholder="全部" clearable style="width: 100px" @change="reload">
+            <el-option label="是" value="是" />
+            <el-option label="否" value="否" />
+          </el-select>
+        </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="reload" :icon="Refresh">查询</el-button>
           <el-button @click="resetFilter">重置</el-button>
@@ -219,6 +225,62 @@
               <el-input v-model="form.off_campus_address" placeholder="详细地址" />
             </el-form-item>
           </el-col>
+          <el-col :span="12">
+            <el-form-item label="民族">
+              <el-input v-model="form.ethnic" placeholder="如 汉族 / 畲族" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="是否少数民族">
+              <el-select v-model="form.is_minority" placeholder="请选择" style="width: 100%">
+                <el-option label="是" :value="true" />
+                <el-option label="否" :value="false" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="学生类型">
+              <el-select v-model="form.student_type" clearable placeholder="请选择" style="width: 100%">
+                <el-option label="学术型硕士" value="学术型硕士" />
+                <el-option label="专业型硕士" value="专业型硕士" />
+                <el-option label="博士" value="博士" />
+                <el-option label="其他" value="其他" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="培养方式">
+              <el-select v-model="form.training_mode" clearable placeholder="请选择" style="width: 100%">
+                <el-option label="非定向" value="非定向" />
+                <el-option label="定向" value="定向" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="学制">
+              <el-input v-model="form.study_years" placeholder="如 3年" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="户籍所在地">
+              <el-input v-model="form.household_place" placeholder="如 福建省·福州市" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="床位号">
+              <el-input v-model="form.bed_no" placeholder="如 2" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="外宿类型">
+              <el-input v-model="form.off_campus_type" placeholder="如 校外租房" :disabled="!form.is_off_campus" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="外宿原因">
+              <el-input v-model="form.off_campus_reason" placeholder="如 通勤便利" :disabled="!form.is_off_campus" />
+            </el-form-item>
+          </el-col>
           <el-col :span="24">
             <el-form-item label="备注">
               <el-input v-model="form.notes" type="textarea" :rows="2" />
@@ -318,7 +380,7 @@ const showAllIdCards = ref(false)
 
 const filters = reactive({
   search: '', class_name: '', major: '', gender: '',
-  political_status: '', birth_source: '', sort_by: '', order: ''
+  political_status: '', birth_source: '', is_minority: '', sort_by: '', order: ''
 })
 
 const dialogVisible = ref(false)
@@ -329,7 +391,11 @@ const defaultForm = () => ({
   student_no: '', name: '', gender: '', class_id: null, birth_date: '',
   political_status: '', phone: '', email: '', parent_phone: '', birth_source: '',
   id_card: '', campus: '', dorm_building: '', dorm_room: '',
-  is_off_campus: false, off_campus_address: '', notes: ''
+  is_off_campus: false, off_campus_address: '',
+  ethnic: '', is_minority: false, student_type: '', training_mode: '',
+  study_years: '', household_place: '', bed_no: '',
+  off_campus_type: '', off_campus_reason: '',
+  notes: ''
 })
 const form = reactive(defaultForm())
 const rules = {
@@ -445,6 +511,7 @@ const reload = async () => {
     if (filters.gender) params.gender = filters.gender
     if (filters.political_status) params.political_status = filters.political_status
     if (filters.birth_source) params.birth_source = filters.birth_source
+    if (filters.is_minority) params.is_minority = filters.is_minority
     if (filters.sort_by) params.sort_by = filters.sort_by
     if (filters.order) params.order = filters.order
     const res = await listStudents(params)
@@ -469,7 +536,7 @@ async function loadStudentTagsBatch() {
 }
 
 const resetFilter = () => {
-  Object.assign(filters, { search: '', class_name: '', major: '', gender: '', political_status: '', birth_source: '', sort_by: '', order: '' })
+  Object.assign(filters, { search: '', class_name: '', major: '', gender: '', political_status: '', birth_source: '', is_minority: '', sort_by: '', order: '' })
   page.value = 1
   reload()
 }
@@ -536,6 +603,7 @@ const exportAll = async () => {
     if (filters.gender) params.gender = filters.gender
     if (filters.political_status) params.political_status = filters.political_status
     if (filters.birth_source) params.birth_source = filters.birth_source
+    if (filters.is_minority) params.is_minority = filters.is_minority
     const blob = await exportStudents(params)
     const url = URL.createObjectURL(new Blob([blob]))
     const a = document.createElement('a')

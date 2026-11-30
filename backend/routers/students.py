@@ -88,6 +88,7 @@ def list_students(
     filter_political: str = Query('', description='政治面貌筛选 (别名)'),
     birth_source: str = Query('', description='生源地筛选'),
     filter_source: str = Query('', description='生源地筛选 (别名)'),
+    is_minority: str = Query('', description='是否少数民族筛选 (是/否/1/0)'),
     tag_id: Optional[int] = Query(None, description='标签筛选'),
     sort_by: str = Query('updated_at', description='排序字段'),
     order: str = Query('desc', description='排序方向 (asc/desc)'),
@@ -129,6 +130,11 @@ def list_students(
         query = query.filter(Student.political_status == actual_political)
     if actual_source:
         query = query.filter(Student.birth_source == actual_source)
+    if is_minority:
+        _mini_map = {'1': True, '是': True, 'true': True, 'yes': True,
+                     '0': False, '否': False, 'false': False, 'no': False}
+        if is_minority.lower() in _mini_map:
+            query = query.filter(Student.is_minority == _mini_map[is_minority.lower()])
     if tag_id:
         query = query.filter(Student.tags.any(Tag.id == tag_id))
 
@@ -181,6 +187,15 @@ def list_students(
             'birth_date': getattr(r, 'birth_date', '') or '',
             'birth_source': r.birth_source,
             'id_card': getattr(r, 'id_card', None),
+            'ethnic': getattr(r, 'ethnic', ''),
+            'is_minority': getattr(r, 'is_minority', False),
+            'student_type': getattr(r, 'student_type', ''),
+            'training_mode': getattr(r, 'training_mode', ''),
+            'study_years': getattr(r, 'study_years', ''),
+            'household_place': getattr(r, 'household_place', ''),
+            'bed_no': getattr(r, 'bed_no', ''),
+            'off_campus_type': getattr(r, 'off_campus_type', ''),
+            'off_campus_reason': getattr(r, 'off_campus_reason', ''),
             'campus': getattr(r, 'campus', None),
             'dorm_building': getattr(r, 'dorm_building', None),
             'dorm_room': getattr(r, 'dorm_room', None),
@@ -215,6 +230,7 @@ def export_students(
     gender: str = Query(''),
     political_status: str = Query(''),
     birth_source: str = Query(''),
+    is_minority: str = Query(''),
     db: Session = Depends(get_db)
 ):
     """导出学生 Excel"""
@@ -237,6 +253,11 @@ def export_students(
         query = query.filter(Student.political_status == political_status)
     if birth_source:
         query = query.filter(Student.birth_source.ilike(f'%{birth_source}%'))
+    if is_minority:
+        _mini_map = {'1': True, '是': True, 'true': True, 'yes': True,
+                     '0': False, '否': False, 'false': False, 'no': False}
+        if is_minority.lower() in _mini_map:
+            query = query.filter(Student.is_minority == _mini_map[is_minority.lower()])
     
     rows = query.all()
     
@@ -255,6 +276,21 @@ def export_students(
             '手机号': r.phone,
             '邮箱': r.email,
             '生源地': r.birth_source,
+            '身份证号': getattr(r, 'id_card', None),
+            '民族': getattr(r, 'ethnic', None),
+            '是否少数民族': '是' if getattr(r, 'is_minority', False) else '否',
+            '学生类型': getattr(r, 'student_type', None),
+            '培养方式': getattr(r, 'training_mode', None),
+            '学制': getattr(r, 'study_years', None),
+            '户籍所在地': getattr(r, 'household_place', None),
+            '校区': getattr(r, 'campus', None),
+            '宿舍楼': getattr(r, 'dorm_building', None),
+            '房间号': getattr(r, 'dorm_room', None),
+            '床位号': getattr(r, 'bed_no', None),
+            '是否外宿': '是' if getattr(r, 'is_off_campus', False) else '否',
+            '外宿地址': getattr(r, 'off_campus_address', None),
+            '外宿类型': getattr(r, 'off_campus_type', None),
+            '外宿原因': getattr(r, 'off_campus_reason', None),
         })
     
     df = pd.DataFrame(data)
@@ -300,6 +336,21 @@ def export_students_by_ids(
             '手机号': r.phone,
             '邮箱': r.email,
             '生源地': r.birth_source,
+            '身份证号': getattr(r, 'id_card', None),
+            '民族': getattr(r, 'ethnic', None),
+            '是否少数民族': '是' if getattr(r, 'is_minority', False) else '否',
+            '学生类型': getattr(r, 'student_type', None),
+            '培养方式': getattr(r, 'training_mode', None),
+            '学制': getattr(r, 'study_years', None),
+            '户籍所在地': getattr(r, 'household_place', None),
+            '校区': getattr(r, 'campus', None),
+            '宿舍楼': getattr(r, 'dorm_building', None),
+            '房间号': getattr(r, 'dorm_room', None),
+            '床位号': getattr(r, 'bed_no', None),
+            '是否外宿': '是' if getattr(r, 'is_off_campus', False) else '否',
+            '外宿地址': getattr(r, 'off_campus_address', None),
+            '外宿类型': getattr(r, 'off_campus_type', None),
+            '外宿原因': getattr(r, 'off_campus_reason', None),
         })
 
     df = pd.DataFrame(data)
@@ -634,6 +685,15 @@ def get_student(student_id: int, db: Session = Depends(get_db)):
         'dorm_room': getattr(student, 'dorm_room', None),
         'is_off_campus': getattr(student, 'is_off_campus', False),
         'off_campus_address': getattr(student, 'off_campus_address', None),
+        'ethnic': getattr(student, 'ethnic', None),
+        'is_minority': getattr(student, 'is_minority', False),
+        'student_type': getattr(student, 'student_type', None),
+        'training_mode': getattr(student, 'training_mode', None),
+        'study_years': getattr(student, 'study_years', None),
+        'household_place': getattr(student, 'household_place', None),
+        'bed_no': getattr(student, 'bed_no', None),
+        'off_campus_type': getattr(student, 'off_campus_type', None),
+        'off_campus_reason': getattr(student, 'off_campus_reason', None),
         'notes': getattr(student, 'notes', None),
         'tags': tags_list,
         'created_at': student.created_at.isoformat() if student.created_at else None,

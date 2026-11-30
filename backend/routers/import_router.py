@@ -29,11 +29,20 @@ STUDENT_COLUMN_SYNONYMS = {
     'email': ['邮箱', '电子邮箱', 'email', '邮件'],
     'birth_source': ['生源地', '籍贯', '生源省份', '生源', 'birth_source'],
     'id_card': ['身份证', '身份证号', '身份证号码', '证件号', 'id_card', 'idcard', 'id_number'],
+    'ethnic': ['民族', 'ethnic', 'nation'],
+    'is_minority': ['是否少数民族', '少数民族', 'is_minority', 'minority'],
+    'student_type': ['学生类型', '学生类别', 'student_type', 'degree_type'],
+    'training_mode': ['培养方式', 'training_mode', 'train_mode'],
+    'study_years': ['学制', 'study_years', 'school_years', '学制年限'],
+    'household_place': ['户籍所在地', '户籍', 'household_place', '户口所在地'],
     'campus': ['校区', 'campus'],
     'dorm_building': ['宿舍楼', '宿舍', '楼栋', 'dorm_building'],
     'dorm_room': ['宿舍号', '房间号', '寝室号', '门牌号', 'dorm_room', 'room'],
+    'bed_no': ['床位号', '床位', '床号', 'bed_no', 'bed'],
     'is_off_campus': ['是否外宿', '外宿', 'off_campus', 'is_off_campus'],
     'off_campus_address': ['外宿地址', '校外住址', 'off_campus_address'],
+    'off_campus_type': ['外宿类型', 'off_campus_type'],
+    'off_campus_reason': ['外宿原因', 'off_campus_reason'],
     'notes': ['备注', '说明', 'notes', 'remark'],
 }
 
@@ -86,17 +95,37 @@ INTERVIEW_COLUMN_SYNONYMS = {
     'remind_date': ['提醒日期', 'remind_date', 'remind'],
 }
 
+CADRE_COLUMN_SYNONYMS = {
+    'student_no': ['学号', '学生编号', '编号', 'student_no'],
+    'name': ['姓名', '学生姓名', '名字', 'name'],
+    'position': ['职务', '职位', '担任职务', '干部职务', 'position', 'job'],
+    'org_name': ['组织名称', '组织', '单位', '任职组织', 'org_name', 'organization'],
+    'start_date': ['任职开始', '任职起始', '开始日期', '任职开始日期', 'start_date', 'start'],
+    'end_date': ['任职结束', '任职截止', '结束日期', '任职结束日期', 'end_date', 'end'],
+    'term': ['届别', '任期', '任职学期', 'term'],
+    'class_name': ['班级', '所属班级', '班级名称', 'class_name', 'class'],
+    'level': ['级别', '等级', 'level'],
+    'status': ['状态', '在职状态', 'status'],
+    'notes': ['备注', '说明', 'notes', 'remark'],
+}
+
 # 数据库字段中文名（用于展示）
 DB_FIELD_NAMES = {
     'student_no': '学号', 'name': '姓名', 'gender': '性别', 'major': '专业',
     'class_name': '班级', 'birth_date': '出生日期', 'political_status': '政治面貌',
     'phone': '联系电话', 'parent_phone': '家长电话', 'email': '邮箱',
     'birth_source': '生源地', 'notes': '备注',
-    'id_card': '身份证号', 'campus': '校区', 'dorm_building': '宿舍楼',
-    'dorm_room': '房间号', 'is_off_campus': '是否外宿', 'off_campus_address': '外宿地址',
+    'id_card': '身份证号', 'ethnic': '民族', 'is_minority': '是否少数民族',
+    'student_type': '学生类型', 'training_mode': '培养方式', 'study_years': '学制',
+    'household_place': '户籍所在地', 'campus': '校区', 'dorm_building': '宿舍楼',
+    'dorm_room': '房间号', 'bed_no': '床位号', 'is_off_campus': '是否外宿',
+    'off_campus_address': '外宿地址', 'off_campus_type': '外宿类型',
+    'off_campus_reason': '外宿原因',
     'semester': '学期', 'course_name': '课程名', 'score': '分数', 'gpa': '绩点', 'credit': '学分',
     'is_repair': '是否重修',
     'stage': '阶段', 'stage_date': '阶段日期', 'contact_person': '联系人',
+    'position': '职务', 'org_name': '组织名称', 'term': '届别/任期', 'level': '级别',
+    'start_date': '任职开始', 'end_date': '任职结束', 'status': '状态',
 }
 
 
@@ -210,6 +239,14 @@ def detect_file_type(df: pd.DataFrame, mapping: List[Dict]) -> str:
     if 'stage' in mapped_fields:
         return 'party'
 
+    # 干部记录特征：有职务/任职相关字段
+    cadre_keywords = ['职务', '任职', '担任', '干部', 'position', 'org_name']
+    for col in df.columns:
+        if any(kw in str(col) for kw in cadre_keywords):
+            return 'cadre'
+    if 'position' in mapped_fields or 'org_name' in mapped_fields:
+        return 'cadre'
+
     return 'students'
 
 
@@ -271,6 +308,8 @@ async def detect_file(file: UploadFile = File(...)):
         mapping = map_columns(columns, COMPREHENSIVE_COLUMN_SYNONYMS)
     elif data_type == 'interview':
         mapping = map_columns(columns, INTERVIEW_COLUMN_SYNONYMS)
+    elif data_type == 'cadre':
+        mapping = map_columns(columns, CADRE_COLUMN_SYNONYMS)
 
     # 生成导入 ID
     import_id = f"import_{datetime.now().strftime('%Y%m%d%H%M%S')}_{id(df)}"
@@ -367,20 +406,22 @@ async def confirm_import(req: ConfirmRequest):
     mapping = req.mapping
     logger.info(f"[导入确认] 开始, import_id={import_id}, 类型={data_type}, 数据行数={len(df)}")
 
-    # 构建列名映射字典
+    # 构建列名映射字典（兼容前端 source/target 与后端 file_column/db_column 两种键名）
     col_map = {}
     course_columns = []
     for m in mapping:
-        if m.get('db_column'):
-            if m['db_column'].startswith('course:'):
-                course_columns.append((m['file_column'], m['db_column'].replace('course:', '')))
+        db_field = m.get('db_column') or m.get('target')
+        file_col = m.get('file_column') or m.get('source')
+        if db_field and file_col:
+            if db_field.startswith('course:'):
+                course_columns.append((file_col, db_field.replace('course:', '')))
             else:
-                col_map[m['db_column']] = m['file_column']
+                col_map[db_field] = file_col
 
     # 成绩单智能兜底：未映射且是数值型的列，自动当作课程列（宽表→长表 melt）
     if data_type == 'grades':
         import pandas as pd
-        mapped_file_cols = {m['file_column'] for m in mapping if m.get('db_column')}
+        mapped_file_cols = {m.get('file_column') or m.get('source') for m in mapping if (m.get('db_column') or m.get('target'))}
         for col in df.columns:
             if col in mapped_file_cols:
                 continue
@@ -402,7 +443,18 @@ async def confirm_import(req: ConfirmRequest):
         if data_type == 'students':
             # ---------- Student 直属字段（不含 class_name / major / grade / family_situation） ----------
             STUDENT_DIRECT_FIELDS = ['gender', 'birth_date', 'political_status',
-                                     'phone', 'parent_phone', 'email', 'birth_source', 'notes']
+                                     'phone', 'parent_phone', 'email', 'birth_source', 'notes',
+                                     'id_card', 'ethnic', 'is_minority', 'student_type',
+                                     'training_mode', 'study_years', 'household_place',
+                                     'dorm_building', 'dorm_room', 'bed_no',
+                                     'off_campus_address', 'off_campus_type', 'off_campus_reason',
+                                     'is_off_campus']
+            BOOLEAN_FIELDS = {'is_minority', 'is_off_campus'}
+
+            def _bool_val(v: str) -> bool:
+                """把「是/否/有/1/0/true/false」转成布尔"""
+                s = str(v).strip().lower()
+                return s in ('是', '有', 'true', '1', 'yes', 'y', 't')
 
             # ---------- class_name / major / grade 用于组织层级：找到或创建 ClassModel ----------
             from models import Grade as GradeOrg, Major, ClassModel
@@ -473,7 +525,7 @@ async def confirm_import(req: ConfirmRequest):
                             if col_name and col_name in row.index:
                                 val = str(row[col_name]).strip()
                                 if val:
-                                    setattr(existing, field, val)
+                                    setattr(existing, field, _bool_val(val) if field in BOOLEAN_FIELDS else val)
                         # class_id
                         cid = resolve_class_id(row)
                         if cid:
@@ -488,7 +540,7 @@ async def confirm_import(req: ConfirmRequest):
                         if col_name and col_name in row.index:
                             val = str(row[col_name]).strip()
                             if val:
-                                setattr(student, field, val)
+                                setattr(student, field, _bool_val(val) if field in BOOLEAN_FIELDS else val)
                     cid = resolve_class_id(row)
                     if cid:
                         student.class_id = cid
@@ -650,6 +702,45 @@ async def confirm_import(req: ConfirmRequest):
                 db.add(interview)
                 created += 1
 
+        elif data_type == 'cadre':
+            from models import StudentCadreRecord
+            # 复合职务分隔符：& 、 / ， （含全/半角符号），一条职务拆成多条记录
+            position_sep = re.compile(r'[&、/，,;；]')
+
+            for _, row in df.iterrows():
+                student_no = str(row.get(col_map.get('student_no', ''), '')).strip()
+                if not student_no:
+                    skipped += 1
+                    continue
+
+                student = db.query(Student).filter(Student.student_no == student_no).first()
+                if not student:
+                    skipped += 1
+                    continue
+
+                position_raw = str(row.get(col_map.get('position', ''), '')).strip()
+                if not position_raw:
+                    skipped += 1
+                    continue
+
+                positions = [p.strip() for p in position_sep.split(position_raw) if p.strip()]
+                if not positions:
+                    skipped += 1
+                    continue
+
+                for pos in positions:
+                    record = StudentCadreRecord(
+                        student_id=student.id,
+                        position=pos,
+                        organization=str(row.get(col_map.get('org_name', ''), '')).strip(),
+                        start_date=str(row.get(col_map.get('start_date', ''), '')).strip(),
+                        end_date=str(row.get(col_map.get('end_date', ''), '')).strip(),
+                        term=str(row.get(col_map.get('term', ''), '')).strip(),
+                        notes=f'原职务：{position_raw}',
+                    )
+                    db.add(record)
+                    created += 1
+
         db.commit()
         logger.info(f"[导入确认] 类型={data_type}, 新增={created}, 跳过={skipped}, 更新={updated}")
     except Exception as e:
@@ -687,12 +778,14 @@ def download_template(type: str = 'students'):
         'students': {
             'sheet': '学生花名册模板',
             'columns': ['学号','姓名','性别','班级','专业','年级','出生日期','政治面貌',
-                        '手机','邮箱','家长手机','生源地','身份证号','校区','宿舍楼',
-                        '房间号','是否外宿','外宿地址','备注'],
+                        '手机','邮箱','家长手机','生源地','身份证号','民族','是否少数民族',
+                        '学生类型','培养方式','学制','户籍所在地','校区','宿舍楼','房间号',
+                        '床位号','是否外宿','外宿地址','外宿类型','外宿原因','备注'],
             'example': ['20240101001','张三','男','计科2401','计算机科学与技术','2024 级',
                         '2005-03-01','共青团员','13800000000','zhangsan@qq.com','13900000000',
-                        '福建省·福州市·鼓楼区','350102200503010001','铜盘校区','1号楼',
-                        '101','否','','示例行，请删除'],
+                        '福建省·福州市·鼓楼区','350102200503010001','汉族','否',
+                        '本科','非定向','4年','福建省·福州市·鼓楼区','铜盘校区','1号楼',
+                        '101','1','否','','','','示例行，请删除'],
         },
         'family': {
             'sheet': '家庭档案模板',

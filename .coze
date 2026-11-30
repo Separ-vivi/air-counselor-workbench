@@ -1,0 +1,24 @@
+[project]
+sub_id = "ce3577b0"
+name = "辅导员工作台"
+requires = ["python-3.12"]
+project_type = "web"
+version = "0.1.9"
+
+[preview]
+preview_enable = "enabled"
+
+[dev]
+build = ["bash", "scripts/preview_build.sh"]
+run = ["bash", "scripts/preview_run.sh"]
+
+[deploy]
+build = ["bash", "scripts/deploy_build.sh"]
+run = ["bash", "scripts/deploy_run.sh"]
+
+[deploy.profile]
+kind = "service"
+flavor = "web"
+
+[subprojects]
+path = ["."]

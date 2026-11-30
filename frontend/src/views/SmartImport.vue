@@ -241,6 +241,19 @@ const fieldMap = {
     { key: 'email', label: '邮箱' },
     { key: 'parent_phone', label: '家长电话' },
     { key: 'birth_source', label: '生源地' },
+    { key: 'id_card', label: '身份证号' },
+    { key: 'ethnic', label: '民族' },
+    { key: 'is_minority', label: '是否少数民族' },
+    { key: 'student_type', label: '学生类型' },
+    { key: 'training_mode', label: '培养方式' },
+    { key: 'study_years', label: '学制' },
+    { key: 'household_place', label: '户籍所在地' },
+    { key: 'dorm_building', label: '宿舍楼' },
+    { key: 'dorm_room', label: '房间号' },
+    { key: 'bed_no', label: '床位号' },
+    { key: 'off_campus_address', label: '校外地址' },
+    { key: 'off_campus_type', label: '外宿类型' },
+    { key: 'off_campus_reason', label: '外宿原因' },
     { key: 'notes', label: '备注' }
   ],
   grades: [
@@ -296,6 +309,8 @@ const fieldMap = {
   cadre: [
     { key: 'student_no', label: '学号', required: true },
     { key: 'position', label: '职务', required: true },
+    { key: 'class_name', label: '班级' },
+    { key: 'term', label: '任职学期' },
     { key: 'org_name', label: '组织名称' },
     { key: 'start_date', label: '任职开始日期' },
     { key: 'end_date', label: '任职结束日期' },

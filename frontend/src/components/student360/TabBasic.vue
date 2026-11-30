@@ -10,6 +10,14 @@
         <el-descriptions-item label="出生日期">{{ student?.birth_date || '—' }}</el-descriptions-item>
         <el-descriptions-item label="政治面貌">{{ student?.political_status || '—' }}</el-descriptions-item>
         <el-descriptions-item label="生源地">{{ student?.birth_source || '—' }}</el-descriptions-item>
+        <el-descriptions-item label="民族">{{ student?.ethnic || '无' }}</el-descriptions-item>
+        <el-descriptions-item label="学生类型">{{ student?.student_type || '无' }}</el-descriptions-item>
+        <el-descriptions-item label="培养方式">{{ student?.training_mode || '无' }}</el-descriptions-item>
+        <el-descriptions-item label="学制">{{ student?.study_years || '无' }}</el-descriptions-item>
+        <el-descriptions-item label="户籍所在地">{{ student?.household_place || '无' }}</el-descriptions-item>
+        <el-descriptions-item label="床位号">{{ student?.bed_no || '无' }}</el-descriptions-item>
+        <el-descriptions-item label="外宿类型">{{ student?.off_campus_type || '无' }}</el-descriptions-item>
+        <el-descriptions-item label="外宿原因">{{ student?.off_campus_reason || '无' }}</el-descriptions-item>
         <el-descriptions-item label="所在班级">{{ student?.class_name || '—' }}</el-descriptions-item>
         <el-descriptions-item label="所在专业">{{ student?.major_name || '—' }}</el-descriptions-item>
         <el-descriptions-item label="所在年级">{{ student?.grade_name || '—' }}</el-descriptions-item>
